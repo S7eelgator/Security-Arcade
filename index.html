@@ -1811,7 +1811,14 @@ const ARCH = [
       ['Console into a crashed router when the network is down', 3, 'Out-of-band management uses a separate path, like a console server or cellular link.'],
       ['Admins must reach servers through one logged, hardened host', 1, 'A jump server is the single controlled hop into the server zone.'],
       ['Branch offices link to HQ over an encrypted IPsec tunnel', 0, 'A site-to-site VPN joins two networks over an encrypted tunnel.'],
-      ['Cloud-delivered web filtering and CASB for roaming users', 2, 'SSE delivers SWG, CASB and ZTNA from the cloud wherever the user is.']]]
+      ['Cloud-delivered web filtering and CASB for roaming users', 2, 'SSE delivers SWG, CASB and ZTNA from the cloud wherever the user is.']]],
+    ['Zero Trust checks', '3.2', ['Verify user', 'Device health', 'Inventory', 'App access'], [
+      ['MFA prompt before the payroll portal opens', 0, 'User authentication: Zero Trust verifies the person on every request, not once at the door.'],
+      ['Laptop refused because disk encryption is off', 1, 'Device health checks block machines that fail security requirements.'],
+      ['Laptop that is not on the asset list is denied', 2, 'Zero Trust only trusts devices it knows about. The inventory tells it which ones.'],
+      ['Sales staff open the CRM but not the code repository', 3, 'Application access control: access is granted per app, never to the whole network.'],
+      ['Session re-checked when the user suddenly appears in a new country', 0, 'User authentication is repeated when risk changes, not only at sign-in.'],
+      ['Phone with an outdated OS gets read-only access', 1, 'Unhealthy devices get less access until they are fixed.']]]
   ],
   [ // level 2: resilience and recovery (3.4)
     ['Pick the recovery site', '3.4', ['Hot site', 'Warm site', 'Cold site'], [
@@ -1843,7 +1850,14 @@ const ARCH = [
       ['Most data you can afford to lose, measured to the last backup', 1, 'Recovery point objective: how far back in time you can lose data.'],
       ['Average time to fix a failed component', 2, 'Mean time to repair: lower is better.'],
       ['Average run time before a repairable part fails', 3, 'Mean time between failures: higher is better.'],
-      ['Backups every 4 hours means up to 4 hours of data could be lost', 1, 'That window of lost data is the RPO.']]]
+      ['Backups every 4 hours means up to 4 hours of data could be lost', 1, 'That window of lost data is the RPO.']]],
+    ['Back it up', '3.4', ['Immutability', 'Retention', 'Scope', 'Restore test'], [
+      ['Ransomware with admin rights still cannot delete last week\'s backups', 0, 'Immutable backups cannot be changed or deleted until their lock expires.'],
+      ['Tax records must be kept for seven years', 1, 'Retention sets how long each backup copy is kept.'],
+      ['CRM database and file shares are included, test VMs are not', 2, 'Scope defines exactly what the backup protects.'],
+      ['Each month, restore a random backup and check the app starts', 3, 'A backup is only proven when a restore works.'],
+      ['Write-once lock on backup copies for 30 days', 0, 'A write-once lock makes the copy immutable.'],
+      ['Copies older than 90 days are deleted, as policy says', 1, 'Retention also controls when copies expire.']]]
   ],
   [ // level 3: data protection and architecture models (3.3, 3.1)
     ['Data state', '3.3', ['At rest', 'In transit', 'In use'], [
@@ -1865,6 +1879,20 @@ const ARCH = [
       ['Keeps the data accurate, labeled and well defined', 2, 'The data steward looks after quality, metadata and labeling.'],
       ['Company that decides why and how customer personal data is processed', 3, 'The controller decides the purpose and means of processing. A processor acts on its behalf.'],
       ['Approves who may access the sales database', 0, 'Access decisions belong to the data owner.']]],
+    ['Data compliance', '3.3', ['Health', 'Financial', 'Child data', 'IP'], [
+      ['Patient lab results and prescriptions', 0, 'Medical data falls under healthcare rules such as HIPAA.'],
+      ['Card numbers and bank account details', 1, 'Payment and banking data falls under rules such as PCI DSS.'],
+      ['Profiles of 9-year-old users on a learning app', 2, 'Child/minor data needs extra privacy protection, such as COPPA in the US.'],
+      ['Unreleased product designs and a secret recipe', 3, 'Designs, inventions and trade secrets are intellectual property (IP).'],
+      ['Insurance claim that includes a diagnosis', 0, 'A diagnosis makes it health data, even inside an insurance file.'],
+      ['Loan applications with income and credit scores', 1, 'Income and credit data is financial data.']]],
+    ['Handle the data', '3.3', ['Geofencing', 'Labeling', 'Data location', 'Data placement'], [
+      ['Work files lock when a phone leaves the country', 0, 'Geofencing allows or blocks access by location.'],
+      ['CONFIDENTIAL footer and a DLP tag on every merger file', 1, 'Marking and labeling tell people and tools how to handle data.'],
+      ['EU customer records must stay in EU data centers', 2, 'Data location decides which country\'s laws apply (data sovereignty).'],
+      ['Payroll database kept in its own server zone, off the user LAN', 3, 'Data placement puts sensitive data where it is best protected.'],
+      ['Laptops cannot open patient files outside the hospital campus', 0, 'A location boundary on access is geofencing.'],
+      ['Brochures on cheap storage, card data in the hardened vault', 3, 'Choosing where each class of data lives is data placement.']]],
     ['Cloud deployment model', '3.1', ['Public', 'Private', 'Hybrid', 'Community'], [
       ['Several hospitals share one cloud built for their regulations', 3, 'A community cloud is shared by organizations with common needs.'],
       ['Big provider cloud shared by millions of customers', 0, 'A public cloud is multi-tenant and open to anyone.'],
@@ -1880,7 +1908,8 @@ const ARCH = [
 
 START.arch = lvl => {
   const g = G('arch'); let G1;
-  const waves = ARCH[lvl].map(([title, obj, bins, items]) => ({title, obj, bins, items: pick(items, Math.min(items.length, bins.length <= 2 ? 4 : 5))}));
+  const pool = ARCH[lvl], keep = pool.length <= 5 ? pool : shuffle(pool.map((_, i) => i)).slice(0, 5).sort((a, b) => a - b).map(i => pool[i]);
+  const waves = keep.map(([title, obj, bins, items]) => ({title, obj, bins, items: pick(items, Math.min(items.length, bins.length <= 2 ? 4 : 5))}));
   const TOTAL = waves.reduce((a, w) => a + w.items.length, 0);
   const st = {lives: 3, score: 0, combo: 0, wi: 0, ii: 0, done: 0, pod: null, decode: null, missed: [], fill: [], speed: 1, banner: 0};
   const N = () => G1.narrow;
@@ -2064,7 +2093,9 @@ const GATE = [
       ['u', 'Staff sign-in', 'Smart card + PIN', 1, 'Have + know', 'The card is a hard token you have. The PIN is something you know.'],
       ['u', 'Staff sign-in', 'Password + tap on a USB hardware key', 1, 'Know + have', 'A hardware security key is a hard token: something you have.'],
       ['u', 'Staff sign-in', 'Password + one code from the printed backup code list', 1, 'Backup code', 'Backup codes are one-time codes kept for when the phone is lost. They still count as the second factor.'],
-      ['u', 'Staff sign-in', 'Password + PIN', 0, 'Know + know', 'A PIN is just another thing you know.']]],
+      ['u', 'Staff sign-in', 'Password + PIN', 0, 'Know + know', 'A PIN is just another thing you know.'],
+      ['u', 'Staff sign-in', 'Passkey on a phone, unlocked by a face scan', 1, 'Have + are', 'A passkey is a private key on the device (have), unlocked by a biometric (are). Passwordless and still MFA.'],
+      ['u', 'Staff sign-in', 'Password + one-time code sent by text message', 1, 'Know + have', 'An SMS code proves you hold the phone. It is weaker than an app or key, but it is still MFA.']]],
     ['Password policy', '4.5', 'Grant a new password only if it is 14+ characters, never used before, and not in a breach list.', [
       ['u', 'Password change', '"Summer2026!" (11 characters)', 0, 'Length', 'Too short. Length beats added symbols.'],
       ['u', 'Password change', 'A unique 20-character password from a password manager', 1, 'Password manager', 'A password manager makes a long, unique password for every account.'],
