@@ -81,13 +81,14 @@ function drill(o) {
     }; step(); };
 }
 
+NET.drill = drill;
 // ---------- review queue ----------
 NET.pages.review = () => {
   const now = Date.now(), due = shuffle(Object.entries(P().review).filter(([k, v]) => v.due <= now && BYKEY[k]).map(([k]) => BYKEY[k])).slice(0, 20);
   const upcoming = Object.values(P().review).filter(v => v.due > now).length;
   if (!due.length) { app.innerHTML = sheet('Review queue', `<h2>Nothing due</h2><p class="mute">${upcoming ? `${upcoming} question${upcoming > 1 ? 's are' : ' is'} scheduled for later. ` : ''}Missed questions from the exam and drills return after 1, 3 and 7 days until you get them right three times.</p><button class="go" data-go="objectives">Do a drill instead</button>`); return; }
   let i = 0, right = 0;
-  const step = () => { if (i >= due.length) { P().xp += right * 3; save(); app.innerHTML = sheet('Review queue', `<div style="text-align:center"><p class="big">${right}/${due.length}</p><p class="mute">+${right * 3} XP. Correct answers move to a longer gap; misses come back tomorrow.</p><button class="go" data-go="home">Campus map</button></div>`); return; }
+  const step = () => { if (i >= due.length) { P().xp += right * 3; save(); app.innerHTML = sheet('Review queue', `<div style="text-align:center"><p class="big">${right}/${due.length}</p><p class="mute">+${right * 3} XP. Correct answers move to a longer gap; misses come back tomorrow.</p><button class="go" data-go="home">Back to the arcade</button></div>`); return; }
     app.innerHTML = sheet('Review queue', `<p class="pill">REVIEW ${i + 1} OF ${due.length}</p><div id="rv-q"></div><div class="row" id="rv-n" style="margin-top:10px"></div>`);
     mcq($('#rv-q'), due[i], ok => { if (ok) right++; save(); $('#rv-n').innerHTML = '<button class="go">Next →</button>'; $('#rv-n button').onclick = () => { i++; step(); }; }); };
   step();

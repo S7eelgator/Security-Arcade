@@ -12,17 +12,17 @@ function scen() {
 }
 function topo(at, sc, lvl) {
   const y = 70, pkt = NODES[Math.min(at, 4)][1];
-  const icon = (k, x) => k === 0 ? `<rect x="${x - 22}" y="${y - 18}" width="44" height="30" rx="3" fill="#082846" stroke="#dbe9ff" stroke-width="2"/><path d="M${x - 12} ${y + 20}h24" stroke="#dbe9ff" stroke-width="2"/>`
-    : k === 1 ? `<rect x="${x - 30}" y="${y - 10}" width="60" height="22" rx="3" fill="#082846" stroke="#dbe9ff" stroke-width="2"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${x - 24 + i * 10}" y="${y - 3}" width="6" height="6" fill="#46c06f"/>`).join('')}`
-    : k === 2 ? `<circle cx="${x}" cy="${y}" r="20" fill="#082846" stroke="#dbe9ff" stroke-width="2"/><path d="M${x - 11} ${y}h22M${x} ${y - 11}v22" stroke="#f39a4b" stroke-width="2.5"/>`
-    : k === 3 ? `<path d="M${x - 30} ${y + 12}c-14 0-14-20 0-20 0-14 22-18 28-6 8-10 30-4 30 8 14 0 14 18 0 18z" fill="#082846" stroke="#dbe9ff" stroke-width="2"/>`
-    : `<rect x="${x - 16}" y="${y - 22}" width="32" height="44" rx="3" fill="#082846" stroke="#dbe9ff" stroke-width="2"/>${[0, 1, 2].map(i => `<path d="M${x - 9} ${y - 12 + i * 12}h18" stroke="#5b9bff" stroke-width="3"/>`).join('')}`;
+  const icon = (k, x) => k === 0 ? `<rect x="${x - 22}" y="${y - 18}" width="44" height="30" rx="3" fill="#0b1730" stroke="#67e8f9" stroke-width="2"/><path d="M${x - 12} ${y + 20}h24" stroke="#67e8f9" stroke-width="2"/>`
+    : k === 1 ? `<rect x="${x - 30}" y="${y - 10}" width="60" height="22" rx="3" fill="#0b1730" stroke="#67e8f9" stroke-width="2"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${x - 24 + i * 10}" y="${y - 3}" width="6" height="6" fill="#34d399"/>`).join('')}`
+    : k === 2 ? `<circle cx="${x}" cy="${y}" r="20" fill="#0b1730" stroke="#67e8f9" stroke-width="2"/><path d="M${x - 11} ${y}h22M${x} ${y - 11}v22" stroke="#f472b6" stroke-width="2.5"/>`
+    : k === 3 ? `<path d="M${x - 30} ${y + 12}c-14 0-14-20 0-20 0-14 22-18 28-6 8-10 30-4 30 8 14 0 14 18 0 18z" fill="#0b1730" stroke="#67e8f9" stroke-width="2"/>`
+    : `<rect x="${x - 16}" y="${y - 22}" width="32" height="44" rx="3" fill="#0b1730" stroke="#67e8f9" stroke-width="2"/>${[0, 1, 2].map(i => `<path d="M${x - 9} ${y - 12 + i * 12}h18" stroke="#22d3ee" stroke-width="3"/>`).join('')}`;
   const sub = [`${n2ip(sc.pc)}/${sc.p}`, lvl > 1 ? `trunk · VLAN ${sc.vlan}` : 'access port', `in ${n2ip(sc.gw)} · out ${n2ip(sc.pub)}`, 'transit', n2ip(sc.srv)];
   return `<div class="fig"><svg viewBox="0 0 880 140" role="img" aria-label="Path: PC, switch, router, ISP, web server. The packet is at ${NODES[Math.min(at, 4)][0]}.">
-  <path d="M70 70H800" stroke="#5b9bff" stroke-width="3"/><path d="M230 70H410" stroke="${lvl > 1 ? '#ffd166' : '#5b9bff'}" stroke-width="${lvl > 1 ? 5 : 3}"/>
-  ${NODES.map(([n, x], k) => `${icon(k, x)}<text x="${x}" y="${y + 42}" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="14" fill="${k === at ? '#ffd166' : '#f3f8ff'}">${n}</text><text x="${x}" y="${y + 58}" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#b7cbe3">${esc(sub[k])}</text>`).join('')}
-  ${lvl > 2 ? `<text x="600" y="18" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#b7cbe3">DNS ${n2ip(sc.dns)}</text><path d="M600 24V48" stroke="#dbe9ff" stroke-dasharray="3 3"/>` : ''}
-  <g style="transition:transform .5s" transform="translate(${pkt},${y - 34})"><rect x="-18" y="-10" width="36" height="18" rx="3" fill="#f39a4b" stroke="#fff"/><text y="3" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" font-weight="600" fill="#1b1b1b">PKT</text></g></svg></div>`;
+  <path d="M70 70H800" stroke="#22d3ee" stroke-width="3"/><path d="M230 70H410" stroke="${lvl > 1 ? '#facc15' : '#22d3ee'}" stroke-width="${lvl > 1 ? 5 : 3}"/>
+  ${NODES.map(([n, x], k) => `${icon(k, x)}<text x="${x}" y="${y + 42}" text-anchor="middle" font-family="Orbitron" font-weight="700" font-size="14" fill="${k === at ? '#facc15' : '#e6f1ff'}">${n}</text><text x="${x}" y="${y + 58}" text-anchor="middle" font-family="Share Tech Mono" font-size="11" fill="#a9bfdc">${esc(sub[k])}</text>`).join('')}
+  ${lvl > 2 ? `<text x="600" y="18" text-anchor="middle" font-family="Share Tech Mono" font-size="11" fill="#a9bfdc">DNS ${n2ip(sc.dns)}</text><path d="M600 24V48" stroke="#67e8f9" stroke-dasharray="3 3"/>` : ''}
+  <g style="transition:transform .5s" transform="translate(${pkt},${y - 34})"><rect x="-18" y="-10" width="36" height="18" rx="3" fill="#f472b6" stroke="#fff"/><text y="3" text-anchor="middle" font-family="Share Tech Mono" font-size="10" font-weight="600" fill="#1b1b1b">PKT</text></g></svg></div>`;
 }
 const S_ = {
   encap: (sc) => [0, (el, fin) => order(el, {q: 'Build the outgoing frame. Tap what the PC adds, in order, starting with the application data.', items: ['Application data', 'TCP header (ports)', 'IP header (addresses)', 'Ethernet header + FCS trailer'], obj: '1.1', note: 'Encapsulation order: data → segment → packet → frame.', expl: 'Each layer wraps the one above: L4 segment, L3 packet, L2 frame. The FCS trailer is added last, at L2.'}, fin)],
@@ -62,7 +62,7 @@ const PLAN = [['local', 'arp', 'dmac', 'encap', 'app', 'sw'], ['local!', 'dmac',
 NET.reg({id: 'packet', name: 'Packet Journey', room: 'Across campus', sheet: 'NC-01', obj: '1.1 1.4 1.7 2.1',
   blurb: 'Be the packet. Get encapsulated, ARP for a MAC, cross the switch and router, get NAT-ed and come back.',
   how: 'Each stop on the path asks what happens to you next. Addresses are random every run.',
-  icon: `<svg viewBox="0 0 96 96"><path d="M8 70C28 70 30 26 50 26S72 60 88 40" fill="none" stroke="#f39a4b" stroke-width="5" stroke-dasharray="9 6"/><rect x="38" y="16" width="26" height="18" rx="3" fill="#f39a4b" stroke="#fff" stroke-width="2"/><circle cx="8" cy="70" r="6" fill="#dbe9ff"/><circle cx="88" cy="40" r="6" fill="#dbe9ff"/></svg>`,
+  icon: `<svg viewBox="0 0 96 96"><path d="M8 70C28 70 30 26 50 26S72 60 88 40" fill="none" stroke="#f472b6" stroke-width="5" stroke-dasharray="9 6"/><rect x="38" y="16" width="26" height="18" rx="3" fill="#f472b6" stroke="#fff" stroke-width="2"/><circle cx="8" cy="70" r="6" fill="#67e8f9"/><circle cx="88" cy="40" r="6" fill="#67e8f9"/></svg>`,
   levels: [['Leave the PC', 'Local or remote, ARP, framing, switching'], ['Cross the router', 'TTL, routing, NAT and the reply'], ['Full journey', 'DNS to reply with a VLAN trunk. Timed 3 min.']],
   play(lvl, ctx) {
     const sc = scen(); const steps = [], at = [];

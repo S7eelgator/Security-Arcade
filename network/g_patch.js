@@ -8,9 +8,9 @@ const defs = `<defs>${Object.keys(W).filter(k => W[k][2]).map(k => `<pattern id=
 const swatch = k => `<svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true">${defs}${wire(k, 0, 0, 22, 16)}</svg>`;
 function plug(got, bad) {
   return `<div class="fig" style="max-width:420px"><svg viewBox="0 0 300 190" role="img" aria-label="RJ45 plug, clip down, pins 1 to 8 from left">${defs}
-  <path d="M30 20h240v120h-60v30h-120v-30h-60z" fill="rgba(220,235,255,.08)" stroke="#dbe9ff" stroke-width="2"/>
-  ${Array.from({length: 8}, (_, i) => { const x = 46 + i * 27, k = got[i]; return `<rect x="${x}" y="30" width="18" height="12" fill="#ffd166"/>${k ? wire(k, x + 2, 46, 14, 84) : `<rect x="${x + 2}" y="46" width="14" height="84" fill="none" stroke="#dbe9ff" stroke-dasharray="3 3"/>`}${bad === i ? `<rect x="${x}" y="44" width="18" height="88" fill="none" stroke="#ff6b6b" stroke-width="3"/>` : ''}<text x="${x + 9}" y="160" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" fill="#f3f8ff">${i + 1}</text>`; }).join('')}
-  <text x="150" y="184" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#b7cbe3">CLIP FACING DOWN · PIN 1 ON THE LEFT</text></svg></div>`;
+  <path d="M30 20h240v120h-60v30h-120v-30h-60z" fill="rgba(220,235,255,.08)" stroke="#67e8f9" stroke-width="2"/>
+  ${Array.from({length: 8}, (_, i) => { const x = 46 + i * 27, k = got[i]; return `<rect x="${x}" y="30" width="18" height="12" fill="#facc15"/>${k ? wire(k, x + 2, 46, 14, 84) : `<rect x="${x + 2}" y="46" width="14" height="84" fill="none" stroke="#67e8f9" stroke-dasharray="3 3"/>`}${bad === i ? `<rect x="${x}" y="44" width="18" height="88" fill="none" stroke="#f87171" stroke-width="3"/>` : ''}<text x="${x + 9}" y="160" text-anchor="middle" font-family="Share Tech Mono" font-size="13" fill="#e6f1ff">${i + 1}</text>`; }).join('')}
+  <text x="150" y="184" text-anchor="middle" font-family="Share Tech Mono" font-size="11" fill="#a9bfdc">CLIP FACING DOWN · PIN 1 ON THE LEFT</text></svg></div>`;
 }
 function terminate(el, std, fin, lead = '') {
   const want = STD[std], got = []; let bad = -1;
@@ -38,12 +38,12 @@ function wiremap(el, kind, fin) {
   const m = FAULTS[kind][1]([0, 1, 2, 3, 4, 5, 6, 7], f), len = kind === 'long' ? rint(108, 140) : rint(12, 88);
   const next = kind === 'split' ? 'FAIL  pairs 3-6 / 4-5  -4.1 dB' : kind === 'long' ? 'FAIL  insertion loss' : 'PASS';
   const cols = ['#f39a4b', '#f39a4b', '#46c06f', '#5b9bff', '#5b9bff', '#46c06f', '#b98257', '#b98257'];
-  const lines = m.map((t, i) => { const y1 = 30 + i * 22; if (t === null) return `<path d="M70 ${y1}h70" stroke="${cols[i]}" stroke-width="3"/><text x="150" y="${y1 + 4}" font-family="IBM Plex Mono" font-size="12" fill="#ff6b6b">open ${rint(3, len)} m</text>`;
+  const lines = m.map((t, i) => { const y1 = 30 + i * 22; if (t === null) return `<path d="M70 ${y1}h70" stroke="${cols[i]}" stroke-width="3"/><text x="150" y="${y1 + 4}" font-family="Share Tech Mono" font-size="12" fill="#f87171">open ${rint(3, len)} m</text>`;
     const ts = Array.isArray(t) ? t : [t]; return ts.map(tt => `<path d="M70 ${y1}L330 ${30 + tt * 22}" stroke="${cols[i]}" stroke-width="3"/>`).join(''); }).join('');
   const kinds = Object.keys(FAULTS).filter(k => k !== kind), ch = [FAULTS[kind][0], ...pick(kinds, 3).map(k => FAULTS[k][0])];
-  el.innerHTML = `<div class="grid2"><div class="fig" style="background:#04130c;border:1.5px solid #134d31;border-radius:6px"><svg viewBox="0 0 400 210" role="img" aria-label="Cable certifier wiremap">
-    <text x="10" y="16" font-family="IBM Plex Mono" font-size="11" fill="#58ffa0">MAIN</text><text x="390" y="16" text-anchor="end" font-family="IBM Plex Mono" font-size="11" fill="#58ffa0">REMOTE</text>
-    ${Array.from({length: 8}, (_, i) => `<text x="52" y="${34 + i * 22}" text-anchor="end" font-family="IBM Plex Mono" font-size="13" fill="#e5fff0">${i + 1}</text><circle cx="64" cy="${30 + i * 22}" r="5" fill="#e5fff0"/><circle cx="336" cy="${30 + i * 22}" r="5" fill="#e5fff0"/><text x="348" y="${34 + i * 22}" font-family="IBM Plex Mono" font-size="13" fill="#e5fff0">${i + 1}</text>`).join('')}${lines}</svg></div>
+  el.innerHTML = `<div class="grid2"><div class="fig" style="background:#030812;border:1.5px solid #1e3a5f;border-radius:6px"><svg viewBox="0 0 400 210" role="img" aria-label="Cable certifier wiremap">
+    <text x="10" y="16" font-family="Share Tech Mono" font-size="11" fill="#67e8f9">MAIN</text><text x="390" y="16" text-anchor="end" font-family="Share Tech Mono" font-size="11" fill="#67e8f9">REMOTE</text>
+    ${Array.from({length: 8}, (_, i) => `<text x="52" y="${34 + i * 22}" text-anchor="end" font-family="Share Tech Mono" font-size="13" fill="#c7f9ff">${i + 1}</text><circle cx="64" cy="${30 + i * 22}" r="5" fill="#c7f9ff"/><circle cx="336" cy="${30 + i * 22}" r="5" fill="#c7f9ff"/><text x="348" y="${34 + i * 22}" font-family="Share Tech Mono" font-size="13" fill="#c7f9ff">${i + 1}</text>`).join('')}${lines}</svg></div>
     <div class="con" style="margin:0">CERTIFIER · Cat6 · T568B\nLength ........ ${len} m\nWiremap ....... ${['pass', 'split', 'long'].includes(kind) ? 'PASS' : 'FAIL'}\nNEXT .......... ${next}\nInsertion loss  ${kind === 'long' ? 'FAIL' : 'PASS'}\nResult ........ ${kind === 'pass' ? 'PASS' : 'FAIL'}</div></div><div id="wm-q"></div>`;
   choose(el.querySelector('#wm-q'), {obj: '5.2', q: 'Read the certifier. What is wrong with this cable?', choices: ch, expl: FAULTS[kind][2], note: FAULTS[kind][0] + '.'}, fin);
 }
@@ -66,8 +66,8 @@ const mc = i => (el, fin) => choose(el, MCQ[i], fin);
 NET.reg({id: 'patch', name: 'Patch Panel', room: 'HQ basement', sheet: 'NC-02', obj: '1.5 2.4 5.2',
   blurb: 'Punch down RJ45 pinouts wire by wire, match optics and connectors, then read a cable certifier like a pro.',
   how: 'Tap wires in pin order. For matching, tap left then right. For the certifier, read the wiremap and the readout.',
-  icon: `<svg viewBox="0 0 96 96"><rect x="10" y="22" width="76" height="52" rx="4" fill="none" stroke="#dbe9ff" stroke-width="3"/>${['#f39a4b', '#f39a4b', '#46c06f', '#5b9bff', '#5b9bff', '#46c06f', '#b98257', '#b98257'].map((c, i) => `<rect x="${18 + i * 8}" y="30" width="5" height="34" fill="${c}"/>`).join('')}</svg>`,
-  mini: (x, y, w, h) => `<g transform="translate(${x + 20},${y + 40})">${Array.from({length: 12}, (_, i) => `<rect x="${i * 22}" y="0" width="16" height="12" fill="none" stroke="#dbe9ff"/><path d="M${i * 22 + 8} 12v${14 + (i % 3) * 6}" stroke="${['#f39a4b', '#46c06f', '#5b9bff', '#b98257'][i % 4]}" stroke-width="2.5"/>`).join('')}</g>`,
+  icon: `<svg viewBox="0 0 96 96"><rect x="10" y="22" width="76" height="52" rx="4" fill="none" stroke="#67e8f9" stroke-width="3"/>${['#f39a4b', '#f39a4b', '#46c06f', '#5b9bff', '#5b9bff', '#46c06f', '#b98257', '#b98257'].map((c, i) => `<rect x="${18 + i * 8}" y="30" width="5" height="34" fill="${c}"/>`).join('')}</svg>`,
+  mini: (x, y, w, h) => `<g transform="translate(${x + 20},${y + 40})">${Array.from({length: 12}, (_, i) => `<rect x="${i * 22}" y="0" width="16" height="12" fill="none" stroke="#67e8f9"/><path d="M${i * 22 + 8} 12v${14 + (i % 3) * 6}" stroke="${['#f39a4b', '#46c06f', '#5b9bff', '#b98257'][i % 4]}" stroke-width="2.5"/>`).join('')}</g>`,
   levels: [['T568B and optics', 'Terminate B, match transceivers and connectors'], ['T568A and the certifier', 'Terminate A, read wiremap faults'], ['Crossover and faults', 'Mixed faults and tools. Timed 4 min.']],
   play(lvl, ctx) {
     const W3 = shuffle(['open', 'short', 'rev', 'cross', 'split', 'long', 'pass']);

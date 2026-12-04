@@ -43,8 +43,8 @@ const MC = [
 NET.reg({id: 'route', name: 'Route Table Rush', room: 'Data center, core', sheet: 'NC-06', obj: '2.1',
   blurb: 'You are the core router. Packets keep arriving. Pick the route each one takes, or drop it.',
   how: 'Longest prefix first. If prefixes tie, lowest administrative distance. If that ties, lowest metric.',
-  icon: `<svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="30" fill="none" stroke="#dbe9ff" stroke-width="3"/><path d="M48 22v52M22 48h52" stroke="#f39a4b" stroke-width="4"/><path d="M48 22l-7 9h14zM48 74l-7-9h14zM22 48l9-7v14zM74 48l-9-7v14z" fill="#f39a4b"/></svg>`,
-  mini: (x, y, w, h) => `<g transform="translate(${x + 14},${y + 36})">${[0, 1, 2, 3].map(i => `<rect y="${i * 15}" width="${w - 28}" height="11" fill="none" stroke="#dbe9ff" stroke-opacity=".6"/><rect y="${i * 15}" width="${[60, 110, 80, 140][i]}" height="11" fill="${i === 1 ? '#ffd166' : '#5b9bff'}" fill-opacity=".7"/>`).join('')}</g>`,
+  icon: `<svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="30" fill="none" stroke="#67e8f9" stroke-width="3"/><path d="M48 22v52M22 48h52" stroke="#f472b6" stroke-width="4"/><path d="M48 22l-7 9h14zM48 74l-7-9h14zM22 48l9-7v14zM74 48l-9-7v14z" fill="#f472b6"/></svg>`,
+  mini: (x, y, w, h) => `<g transform="translate(${x + 14},${y + 36})">${[0, 1, 2, 3].map(i => `<rect y="${i * 15}" width="${w - 28}" height="11" fill="none" stroke="#67e8f9" stroke-opacity=".6"/><rect y="${i * 15}" width="${[60, 110, 80, 140][i]}" height="11" fill="${i === 1 ? '#facc15' : '#22d3ee'}" fill-opacity=".7"/>`).join('')}</g>`,
   levels: [['Longest prefix', 'Pick the most specific route, or drop'], ['Administrative distance', 'Same prefix from several sources'], ['Rush hour', 'Metrics and a default route. Timed 3 min.']],
   play(lvl, ctx) {
     const rt = table(lvl), n = [7, 8, 10][lvl], tg = [];

@@ -22,19 +22,19 @@ const ATK = [
   {src: 'core', dev: ['core', 'acc'], ctl: 'ssh', name: 'Switch passwords sniffed', log: 'Packet capture shows "login: netadmin / Password: ..." in cleartext on TCP 23', why: 'Telnet sends everything in plain text. Manage devices with SSH (TCP 22) instead.'},
 ];
 function topo(src, fixed, sel) {
-  const ln = (a, b) => `<path d="M${DEV[a][1]} ${DEV[a][2]}L${DEV[b][1]} ${DEV[b][2]}" stroke="#5b9bff" stroke-width="3"/>`;
+  const ln = (a, b) => `<path d="M${DEV[a][1]} ${DEV[a][2]}L${DEV[b][1]} ${DEV[b][2]}" stroke="#22d3ee" stroke-width="3"/>`;
   return `<svg viewBox="0 0 900 370" role="img" aria-label="Network topology. Click the device where you will apply a control." style="display:block;width:100%;height:auto">
   ${[['inet', 'fw'], ['fw', 'web'], ['fw', 'core'], ['core', 'dhcp'], ['core', 'dns'], ['core', 'acc'], ['acc', 'ap'], ['acc', 'pc']].map(([a, b]) => ln(a, b)).join('')}
-  ${Object.entries(DEV).map(([k, [n, x, y]]) => `<g data-dev="${k}" tabindex="0" role="button" aria-label="${esc(n)}" style="cursor:pointer">${k === src ? `<circle cx="${x}" cy="${y}" r="44" fill="none" stroke="#ff6b6b" stroke-width="3"><animate attributeName="r" values="36;48;36" dur="1.4s" repeatCount="indefinite"/></circle>` : ''}
-    <rect x="${x - 58}" y="${y - 26}" width="116" height="52" rx="6" fill="${sel === k ? '#1c5a8c' : '#082846'}" stroke="${sel === k ? '#ffd166' : '#dbe9ff'}" stroke-width="${sel === k ? 3 : 1.6}"/>
-    <text x="${x}" y="${y + 4}" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="13" fill="#f3f8ff">${esc(n)}</text>
-    ${fixed[k] ? `<g transform="translate(${x + 44},${y - 34})"><path d="M0 0l12 5v8c0 8-6 12-12 14-6-2-12-6-12-14V5z" fill="#46c06f" stroke="#fff"/><text y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1b1b">${fixed[k]}</text></g>` : ''}</g>`).join('')}</svg>`;
+  ${Object.entries(DEV).map(([k, [n, x, y]]) => `<g data-dev="${k}" tabindex="0" role="button" aria-label="${esc(n)}" style="cursor:pointer">${k === src ? `<circle cx="${x}" cy="${y}" r="44" fill="none" stroke="#f87171" stroke-width="3"><animate attributeName="r" values="36;48;36" dur="1.4s" repeatCount="indefinite"/></circle>` : ''}
+    <rect x="${x - 58}" y="${y - 26}" width="116" height="52" rx="6" fill="${sel === k ? '#0e7490' : '#0b1730'}" stroke="${sel === k ? '#facc15' : '#67e8f9'}" stroke-width="${sel === k ? 3 : 1.6}"/>
+    <text x="${x}" y="${y + 4}" text-anchor="middle" font-family="Orbitron" font-weight="700" font-size="13" fill="#e6f1ff">${esc(n)}</text>
+    ${fixed[k] ? `<g transform="translate(${x + 44},${y - 34})"><path d="M0 0l12 5v8c0 8-6 12-12 14-6-2-12-6-12-14V5z" fill="#34d399" stroke="#fff"/><text y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1b1b">${fixed[k]}</text></g>` : ''}</g>`).join('')}</svg>`;
 }
 function incident(a, fixed) {
   return (el, fin) => {
     let dev = null, fired = false; const opts = shuffle([a.ctl, ...pick(Object.keys(CTL).filter(k => k !== a.ctl), 5)]);
     const draw = () => { el.querySelector('#ld-map').innerHTML = topo(a.src, fixed, dev); el.querySelectorAll('[data-dev]').forEach(g => { g.onclick = () => pickDev(g.dataset.dev); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickDev(g.dataset.dev); } }; }); };
-    el.innerHTML = `<div class="row" style="gap:10px;align-items:flex-start"><span class="tape" style="background:#ff6b6b">ALERT</span><b style="font-family:var(--h);font-size:20px">${esc(a.name)}</b></div><div class="con" style="margin:8px 0">${esc(a.log)}</div>
+    el.innerHTML = `<div class="row" style="gap:10px;align-items:flex-start"><span class="tape" style="background:#f87171">ALERT</span><b style="font-family:var(--h);font-size:20px">${esc(a.name)}</b></div><div class="con" style="margin:8px 0">${esc(a.log)}</div>
     <div class="fig" id="ld-map"></div><p class="pill" id="ld-hint">1 · Click the device where you will apply the fix. The red ring is where the alert came from.</p><div id="ld-c"></div><div class="fbx"></div>`;
     const pickDev = k => { if (fired) return; dev = k; beep('tick'); draw(); el.querySelector('#ld-hint').textContent = `1 · Fix on: ${DEV[k][0]}. 2 · Choose the control.`;
       el.querySelector('#ld-c').innerHTML = `<div class="choices" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${opts.map(c => `<button data-c="${c}">${esc(CTL[c])}</button>`).join('')}</div>`;
@@ -49,8 +49,8 @@ function incident(a, fixed) {
 NET.reg({id: 'lockdown', name: 'Lockdown', room: 'Data center, SOC', sheet: 'NC-08', obj: '4.1 4.2 4.3',
   blurb: 'Alerts are firing across the network. Click where to defend and pick the control that stops each attack.',
   how: 'Half credit for the right device, half for the right control. Shields stack up on the devices you harden.',
-  icon: `<svg viewBox="0 0 96 96"><path d="M48 10l30 12v20c0 22-14 34-30 42-16-8-30-20-30-42V22z" fill="none" stroke="#dbe9ff" stroke-width="4"/><path d="M34 48l10 10 18-20" fill="none" stroke="#46c06f" stroke-width="6"/></svg>`,
-  mini: (x, y, w, h) => `<g transform="translate(${x + w / 2},${y + 66})"><path d="M0 -26l20 8v13c0 15-9 22-20 27-11-5-20-12-20-27v-13z" fill="none" stroke="#46c06f" stroke-width="3"/><circle cx="-70" cy="0" r="6" fill="#ff6b6b"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle><circle cx="70" cy="-6" r="6" fill="#ff6b6b"><animate attributeName="opacity" values=".2;1;.2" dur="1.2s" repeatCount="indefinite"/></circle></g>`,
+  icon: `<svg viewBox="0 0 96 96"><path d="M48 10l30 12v20c0 22-14 34-30 42-16-8-30-20-30-42V22z" fill="none" stroke="#67e8f9" stroke-width="4"/><path d="M34 48l10 10 18-20" fill="none" stroke="#34d399" stroke-width="6"/></svg>`,
+  mini: (x, y, w, h) => `<g transform="translate(${x + w / 2},${y + 66})"><path d="M0 -26l20 8v13c0 15-9 22-20 27-11-5-20-12-20-27v-13z" fill="none" stroke="#34d399" stroke-width="3"/><circle cx="-70" cy="0" r="6" fill="#f87171"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle><circle cx="70" cy="-6" r="6" fill="#f87171"><animate attributeName="opacity" values=".2;1;.2" dur="1.2s" repeatCount="indefinite"/></circle></g>`,
   levels: [['Quiet shift', '4 attacks'], ['Busy shift', '5 attacks'], ['Red alert', '6 attacks. Timed 5 min.']],
   play(lvl, ctx) { const fixed = {}, list = pick(ATK, 4 + lvl); run(ctx, list.map(a => incident(a, fixed)), {time: lvl === 2 ? 300 : 0}); },
 });

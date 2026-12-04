@@ -2,13 +2,13 @@
 (() => {
 const {esc, one, rint, shuffle, pick, ip2n, n2ip, maskOf, blockOf, run, choose, rec, beep} = NET;
 const hostsOf = p => p >= 31 ? (p === 31 ? 2 : 1) : 2 ** (32 - p) - 2;
-const COLS = ['#f39a4b', '#46c06f', '#5b9bff', '#b98257', '#ffd166', '#c38bff'];
+const COLS = ['#f472b6', '#34d399', '#22d3ee', '#b98257', '#facc15', '#c38bff'];
 // bar showing blocks inside a base range
 function bar(base, p, blocks, label) {
   const sz = 2 ** (32 - p), W = 860, sc = W / sz;
-  return `<div class="fig"><svg viewBox="0 0 900 92" role="img" aria-label="${esc(label || 'Address bar')}"><rect x="20" y="26" width="${W}" height="34" fill="#06203a" stroke="#dbe9ff"/>
-  ${blocks.map((b, i) => { const x = 20 + (b.net - base) * sc, w = Math.max(2, b.sz * sc); return `<rect x="${x}" y="26" width="${w}" height="34" fill="${b.col || COLS[i % COLS.length]}" fill-opacity=".8" stroke="#fff" stroke-width="1"/>${w > 54 ? `<text x="${x + 4}" y="48" font-family="IBM Plex Mono" font-size="11" font-weight="600" fill="#1b1b1b">${esc(b.name || '/' + b.p)}</text>` : ''}<text x="${x}" y="76" font-family="IBM Plex Mono" font-size="10" fill="#b7cbe3">.${b.net % 256}${p < 24 ? '' : ''}</text>`; }).join('')}
-  <text x="20" y="18" font-family="IBM Plex Mono" font-size="11" fill="#f3f8ff">${n2ip(base)}/${p}</text><text x="880" y="18" text-anchor="end" font-family="IBM Plex Mono" font-size="11" fill="#f3f8ff">${n2ip(base + sz - 1)}</text></svg></div>`;
+  return `<div class="fig"><svg viewBox="0 0 900 92" role="img" aria-label="${esc(label || 'Address bar')}"><rect x="20" y="26" width="${W}" height="34" fill="#030812" stroke="#67e8f9"/>
+  ${blocks.map((b, i) => { const x = 20 + (b.net - base) * sc, w = Math.max(2, b.sz * sc); return `<rect x="${x}" y="26" width="${w}" height="34" fill="${b.col || COLS[i % COLS.length]}" fill-opacity=".8" stroke="#fff" stroke-width="1"/>${w > 54 ? `<text x="${x + 4}" y="48" font-family="Share Tech Mono" font-size="11" font-weight="600" fill="#1b1b1b">${esc(b.name || '/' + b.p)}</text>` : ''}<text x="${x}" y="76" font-family="Share Tech Mono" font-size="10" fill="#a9bfdc">.${b.net % 256}${p < 24 ? '' : ''}</text>`; }).join('')}
+  <text x="20" y="18" font-family="Share Tech Mono" font-size="11" fill="#e6f1ff">${n2ip(base)}/${p}</text><text x="880" y="18" text-anchor="end" font-family="Share Tech Mono" font-size="11" fill="#e6f1ff">${n2ip(base + sz - 1)}</text></svg></div>`;
 }
 function speed(el, fin) {
   const p = one([25, 26, 27, 28, 29, 30, 23, 22, 20]), base = ip2n(one(['10.' + rint(0, 250) + '.' + rint(0, 250) + '.0', '192.168.' + rint(0, 250) + '.0', '172.' + rint(16, 31) + '.' + rint(0, 250) + '.0'])), b = blockOf(base + rint(1, 2 ** (32 - Math.min(p, 24)) - 2), p);
@@ -20,7 +20,7 @@ function speed(el, fin) {
   f.onsubmit = e => { e.preventDefault(); let ok = true;
     f.querySelectorAll('input').forEach(i => { const good = i.value.trim() === want[i.dataset.f]; if (!good) ok = false; i.style.borderColor = good ? 'var(--ok)' : 'var(--bad)'; if (!good) i.value += `  → ${want[i.dataset.f]}`; i.disabled = true; });
     f.querySelector('button').disabled = true; rec('1.7', ok); beep(ok ? 'ok' : 'no');
-    el.querySelector('.fbx').innerHTML = `${bar(outer.net, Math.min(p - 2, 24), [{net: b.net, sz: b.sz, p, name: '/' + p, col: '#f39a4b'}], 'Your subnet inside the larger block')}<div class="fb ${ok ? '' : 'bad'} pop"><b>${ok ? 'All five right.' : 'Check the marked fields.'}</b> /${p} blocks are ${b.sz} addresses. ${n2ip(ip)} falls in ${want.net} to ${want.bc}. Usable hosts = 2^${32 - p} − 2 = ${want.hosts}.</div>`;
+    el.querySelector('.fbx').innerHTML = `${bar(outer.net, Math.min(p - 2, 24), [{net: b.net, sz: b.sz, p, name: '/' + p, col: '#f472b6'}], 'Your subnet inside the larger block')}<div class="fb ${ok ? '' : 'bad'} pop"><b>${ok ? 'All five right.' : 'Check the marked fields.'}</b> /${p} blocks are ${b.sz} addresses. ${n2ip(ip)} falls in ${want.net} to ${want.bc}. Usable hosts = 2^${32 - p} − 2 = ${want.hosts}.</div>`;
     fin(ok, `/${p}: block size ${b.sz}, ${want.hosts} hosts.`); };
 }
 const DEPTS = ['Sales', 'Engineering', 'HR', 'Finance', 'Guest Wi-Fi', 'Voice', 'Servers', 'Cameras', 'Lab', 'Printers'];
@@ -57,8 +57,8 @@ const MC = [
 NET.reg({id: 'address', name: 'Address Planner', room: 'HQ, IT office', sheet: 'NC-03', obj: '1.7',
   blurb: 'Speed-subnet real addresses, then carve a /24 and a /22 into department subnets with VLSM.',
   how: 'Type addresses in dotted decimal. The address bar fills in as you allocate.',
-  icon: `<svg viewBox="0 0 96 96"><rect x="6" y="38" width="84" height="22" fill="none" stroke="#dbe9ff" stroke-width="2"/><rect x="6" y="38" width="42" height="22" fill="#f39a4b"/><rect x="48" y="38" width="21" height="22" fill="#46c06f"/><rect x="69" y="38" width="10" height="22" fill="#5b9bff"/><text x="48" y="28" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#f3f8ff">/24</text></svg>`,
-  mini: (x, y, w, h) => `<g transform="translate(${x + 12},${y + 44})"><rect width="${w - 24}" height="16" fill="none" stroke="#dbe9ff"/><rect width="${(w - 24) / 2}" height="16" fill="#f39a4b"/><rect x="${(w - 24) / 2}" width="${(w - 24) / 4}" height="16" fill="#46c06f"/><rect x="${(w - 24) * .75}" width="${(w - 24) / 8}" height="16" fill="#5b9bff"/></g>`,
+  icon: `<svg viewBox="0 0 96 96"><rect x="6" y="38" width="84" height="22" fill="none" stroke="#67e8f9" stroke-width="2"/><rect x="6" y="38" width="42" height="22" fill="#f472b6"/><rect x="48" y="38" width="21" height="22" fill="#34d399"/><rect x="69" y="38" width="10" height="22" fill="#22d3ee"/><text x="48" y="28" text-anchor="middle" font-family="Share Tech Mono" font-size="12" fill="#e6f1ff">/24</text></svg>`,
+  mini: (x, y, w, h) => `<g transform="translate(${x + 12},${y + 44})"><rect width="${w - 24}" height="16" fill="none" stroke="#67e8f9"/><rect width="${(w - 24) / 2}" height="16" fill="#f472b6"/><rect x="${(w - 24) / 2}" width="${(w - 24) / 4}" height="16" fill="#34d399"/><rect x="${(w - 24) * .75}" width="${(w - 24) / 8}" height="16" fill="#22d3ee"/></g>`,
   levels: [['Speed subnetting', 'Network, broadcast, hosts for 6 addresses'], ['VLSM a /24', 'Four departments in one /24'], ['VLSM a /22', 'Six subnets in a /22. Timed 6 min.']],
   play(lvl, ctx) {
     if (lvl === 0) { const mc = pick(MC, 2); return run(ctx, [speed, speed, (el, f) => choose(el, mc[0], f), speed, speed, (el, f) => choose(el, mc[1], f), speed, speed]); }

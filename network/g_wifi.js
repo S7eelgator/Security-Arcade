@@ -1,7 +1,7 @@
 // Wi-Fi Survey: place APs on a floor plan, pick channels, read the heat map
 (() => {
 const {esc, one, shuffle, pick, run, choose, rec, beep} = NET;
-const MAT = {dry: [3, '#9fb6cf', 'drywall'], glass: [2, '#7fe0ff', 'glass'], brick: [8, '#c98b6b', 'brick'], conc: [12, '#d8d8d8', 'concrete'], metal: [20, '#ffd166', 'metal']};
+const MAT = {dry: [3, '#9fb6cf', 'drywall'], glass: [2, '#7fe0ff', 'glass'], brick: [8, '#c98b6b', 'brick'], conc: [12, '#d8d8d8', 'concrete'], metal: [20, '#facc15', 'metal']};
 const CH24 = [1, 3, 6, 9, 11], CH5 = [36, 44, 149, 157];
 const PLANS = [
   {name: 'Branch office', w: 30, h: 20, max: 2, mw: [27, 17], walls: [['dry', 0, 8, 12, 8], ['dry', 12, 0, 12, 6], ['glass', 12, 8, 30, 8], ['dry', 22, 12, 22, 20], ['dry', 22, 12, 30, 12]], rooms: [[2, 3, 'Office'], [18, 3, 'Conference'], [5, 14, 'Open desks'], [24, 16, 'Kitchen']]},
@@ -23,7 +23,7 @@ function survey(el, plan, fin) {
   const aps = []; let sel = -1, drag = -1, submitted = false;
   el.innerHTML = `<p class="q">${esc(plan.name)}: cover the floor with ${plan.max} access points or fewer.</p>
   <div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><div><canvas id="wf" width="${plan.w * 18}" height="${plan.h * 18}" style="width:100%;height:auto;border:1.5px solid var(--line2);border-radius:4px;touch-action:none;cursor:crosshair" aria-label="Floor plan. Click to place an access point, drag to move it."></canvas>
-  <p class="pill">Click an empty spot to place an AP. Drag an AP to move it. Signal: <span style="color:#46c06f">■ −55 or better</span> <span style="color:#b6e35a">■ to −67</span> <span style="color:#f39a4b">■ to −75</span> <span style="color:#ff6b6b">■ weaker</span>. Walls: ${Object.values(MAT).map(m => `<span style="color:${m[1]}">${m[2]} −${m[0]} dB</span>`).join(', ')}.</p></div>
+  <p class="pill">Click an empty spot to place an AP. Drag an AP to move it. Signal: <span style="color:#34d399">■ −55 or better</span> <span style="color:#b6e35a">■ to −67</span> <span style="color:#f39a4b">■ to −75</span> <span style="color:#f87171">■ weaker</span>. Walls: ${Object.values(MAT).map(m => `<span style="color:${m[1]}">${m[2]} −${m[0]} dB</span>`).join(', ')}.</p></div>
   <div><span class="tape">SURVEY GOALS</span><ul class="olist" id="wf-g" style="font-size:14px;margin-top:8px"></ul><div id="wf-ap" style="margin-top:10px"></div><button class="go" id="wf-go" style="width:100%;margin-top:10px">Submit survey</button></div></div><div class="fbx"></div>`;
   const cv = el.querySelector('#wf'), cx = cv.getContext('2d'), S = 18;
   const goals = () => { const r = evalPlan(plan, aps, 1);
@@ -32,16 +32,16 @@ function survey(el, plan, fin) {
       ['2.4 GHz APs use only channels 1, 6 or 11', aps.length > 0 && r.bad24 < 0, 'Channels like 3 or 9 overlap two of the clean channels at once.'],
       ['Microwave area served on 5 GHz, not 2.4 GHz', aps.length > 0 && r.mw < 0, 'Microwave ovens leak around 2.45 GHz. Serve that area from a 5 GHz AP.'],
       [`${plan.max} APs or fewer`, aps.length > 0 && aps.length <= plan.max]]; };
-  const draw = () => { cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = '#06203a'; cx.fillRect(0, 0, cv.width, cv.height);
+  const draw = () => { cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = '#030812'; cx.fillRect(0, 0, cv.width, cv.height);
     if (aps.length) for (let y = 0; y < plan.h; y += .5) for (let x = 0; x < plan.w; x += .5) { const m = Math.max(...aps.map(a => rssi(a, x + .25, y + .25, plan))); cx.fillStyle = m >= -55 ? 'rgba(70,192,111,.55)' : m >= -67 ? 'rgba(182,227,90,.42)' : m >= -75 ? 'rgba(243,154,75,.35)' : 'rgba(255,107,107,.22)'; cx.fillRect(x * S, y * S, S / 2 + .5, S / 2 + .5); }
     cx.strokeStyle = 'rgba(220,235,255,.12)'; cx.lineWidth = 1; for (let x = 0; x <= plan.w; x += 2) { cx.beginPath(); cx.moveTo(x * S, 0); cx.lineTo(x * S, cv.height); cx.stroke(); } for (let y = 0; y <= plan.h; y += 2) { cx.beginPath(); cx.moveTo(0, y * S); cx.lineTo(cv.width, y * S); cx.stroke(); }
     plan.walls.forEach(w => { cx.strokeStyle = MAT[w[0]][1]; cx.lineWidth = w[0] === 'glass' ? 3 : 6; cx.beginPath(); cx.moveTo(w[1] * S, w[2] * S); cx.lineTo(w[3] * S, w[4] * S); cx.stroke(); });
-    cx.strokeStyle = '#dbe9ff'; cx.lineWidth = 4; cx.strokeRect(2, 2, cv.width - 4, cv.height - 4);
-    cx.font = '600 13px IBM Plex Mono'; cx.fillStyle = '#f3f8ff'; plan.rooms.forEach(r => cx.fillText(r[2].toUpperCase(), r[0] * S, r[1] * S));
-    cx.fillStyle = '#ffd166'; cx.fillRect(plan.mw[0] * S - 12, plan.mw[1] * S - 9, 24, 18); cx.fillStyle = '#1b1b1b'; cx.font = '700 11px IBM Plex Mono'; cx.fillText('MW', plan.mw[0] * S - 9, plan.mw[1] * S + 4);
-    aps.forEach((a, i) => { cx.beginPath(); cx.arc(a.x * S, a.y * S, 15, 0, 7); cx.fillStyle = i === sel ? '#ffd166' : '#f4efdc'; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = a.ch > 14 ? '#5b9bff' : '#f39a4b'; cx.stroke(); cx.fillStyle = '#1b1b1b'; cx.font = '700 12px IBM Plex Mono'; cx.textAlign = 'center'; cx.fillText(a.ch, a.x * S, a.y * S + 4); cx.textAlign = 'left'; });
+    cx.strokeStyle = '#67e8f9'; cx.lineWidth = 4; cx.strokeRect(2, 2, cv.width - 4, cv.height - 4);
+    cx.font = '600 13px Share Tech Mono'; cx.fillStyle = '#e6f1ff'; plan.rooms.forEach(r => cx.fillText(r[2].toUpperCase(), r[0] * S, r[1] * S));
+    cx.fillStyle = '#facc15'; cx.fillRect(plan.mw[0] * S - 12, plan.mw[1] * S - 9, 24, 18); cx.fillStyle = '#1b1b1b'; cx.font = '700 11px Share Tech Mono'; cx.fillText('MW', plan.mw[0] * S - 9, plan.mw[1] * S + 4);
+    aps.forEach((a, i) => { cx.beginPath(); cx.arc(a.x * S, a.y * S, 15, 0, 7); cx.fillStyle = i === sel ? '#facc15' : '#facc15'; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = a.ch > 14 ? '#22d3ee' : '#f472b6'; cx.stroke(); cx.fillStyle = '#1b1b1b'; cx.font = '700 12px Share Tech Mono'; cx.textAlign = 'center'; cx.fillText(a.ch, a.x * S, a.y * S + 4); cx.textAlign = 'left'; });
     el.querySelector('#wf-g').innerHTML = goals().map(g => `<li style="grid-template-columns:24px minmax(0,1fr)"><b style="color:${g[1] ? 'var(--ok)' : 'var(--mute)'}">${g[1] ? '✓' : '○'}</b><span>${esc(g[0])}</span></li>`).join('');
-    const ap = aps[sel]; el.querySelector('#wf-ap').innerHTML = ap ? `<p class="pill">AP ${sel + 1} channel · <span style="color:#f39a4b">2.4 GHz</span> / <span style="color:#5b9bff">5 GHz</span></p><div class="chips">${[...CH24, ...CH5].map(c => `<button data-ch="${c}" class="${c === ap.ch ? 'sel' : ''}" style="min-height:38px;padding:4px 10px;border-color:${c > 14 ? '#5b9bff' : '#f39a4b'}">${c}</button>`).join('')}</div><button class="no" id="wf-rm" style="min-height:38px">Remove AP ${sel + 1}</button>` : `<p class="pill">${aps.length < plan.max ? 'Place an AP on the plan.' : 'Select an AP to change its channel.'}</p>`;
+    const ap = aps[sel]; el.querySelector('#wf-ap').innerHTML = ap ? `<p class="pill">AP ${sel + 1} channel · <span style="color:#f472b6">2.4 GHz</span> / <span style="color:#22d3ee">5 GHz</span></p><div class="chips">${[...CH24, ...CH5].map(c => `<button data-ch="${c}" class="${c === ap.ch ? 'sel' : ''}" style="min-height:38px;padding:4px 10px;border-color:${c > 14 ? '#22d3ee' : '#f472b6'}">${c}</button>`).join('')}</div><button class="no" id="wf-rm" style="min-height:38px">Remove AP ${sel + 1}</button>` : `<p class="pill">${aps.length < plan.max ? 'Place an AP on the plan.' : 'Select an AP to change its channel.'}</p>`;
     el.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { aps[sel].ch = +b.dataset.ch; beep('tick'); draw(); });
     const rm = el.querySelector('#wf-rm'); rm && (rm.onclick = () => { aps.splice(sel, 1); sel = -1; draw(); }); };
   const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * plan.w, (e.clientY - r.top) / r.height * plan.h]; };
@@ -70,8 +70,8 @@ const MC = [
 NET.reg({id: 'wifi', name: 'Wi-Fi Survey', room: 'HQ, top floor', sheet: 'NC-05', obj: '2.3 5.4',
   blurb: 'Run a predictive site survey. Place access points, choose channels and read a live signal heat map.',
   how: 'Click to place, drag to move, pick a channel for each AP. Hit the goals, then answer two wireless questions.',
-  icon: `<svg viewBox="0 0 96 96"><circle cx="48" cy="60" r="6" fill="#f39a4b"/>${[16, 28, 40].map(r => `<path d="M${48 - r} ${60 - r * .2}A${r} ${r} 0 0 1 ${48 + r} ${60 - r * .2}" fill="none" stroke="#dbe9ff" stroke-width="4"/>`).join('')}</svg>`,
-  mini: (x, y, w, h) => `<g transform="translate(${x},${y})"><circle cx="${w * .3}" cy="${h * .6}" r="26" fill="rgba(70,192,111,.35)"/><circle cx="${w * .7}" cy="${h * .55}" r="26" fill="rgba(91,155,255,.35)"/><circle cx="${w * .3}" cy="${h * .6}" r="5" fill="#f4efdc"/><circle cx="${w * .7}" cy="${h * .55}" r="5" fill="#f4efdc"/></g>`,
+  icon: `<svg viewBox="0 0 96 96"><circle cx="48" cy="60" r="6" fill="#f472b6"/>${[16, 28, 40].map(r => `<path d="M${48 - r} ${60 - r * .2}A${r} ${r} 0 0 1 ${48 + r} ${60 - r * .2}" fill="none" stroke="#67e8f9" stroke-width="4"/>`).join('')}</svg>`,
+  mini: (x, y, w, h) => `<g transform="translate(${x},${y})"><circle cx="${w * .3}" cy="${h * .6}" r="26" fill="rgba(70,192,111,.35)"/><circle cx="${w * .7}" cy="${h * .55}" r="26" fill="rgba(91,155,255,.35)"/><circle cx="${w * .3}" cy="${h * .6}" r="5" fill="#facc15"/><circle cx="${w * .7}" cy="${h * .55}" r="5" fill="#facc15"/></g>`,
   levels: [['Branch office', '2 APs, drywall and glass'], ['Headquarters floor', '4 APs, concrete core and a lift'], ['Warehouse', '5 APs around metal racking']],
   play(lvl, ctx) { const q = pick(MC, 2); run(ctx, [(el, f) => survey(el, PLANS[lvl], f), (el, f) => choose(el, q[0], f), (el, f) => choose(el, q[1], f)]); },
 });

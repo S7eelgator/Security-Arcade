@@ -27,17 +27,17 @@ const NIGHTS = [
 ];
 function top(night, i, st) {
   const ev = night.ev, x = t => { const [h, m] = t.split(':').map(Number), mins = ((h + 2) % 24) * 60 + m; return 40 + mins / 480 * 820; };
-  return `<div class="fig"><svg viewBox="0 0 900 96" role="img" aria-label="Night shift timeline from 22:00 to 06:00"><path d="M40 40H860" stroke="#dbe9ff" stroke-width="2"/>
-  ${['22:00', '00:00', '02:00', '04:00', '06:00'].map((t, k) => `<path d="M${40 + k * 205} 34v12" stroke="#dbe9ff"/><text x="${40 + k * 205}" y="66" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#b7cbe3">${t}</text>`).join('')}
-  ${ev.map((e, k) => `<circle cx="${x(e[0])}" cy="40" r="${k === i ? 10 : 6}" fill="${k < i ? (st.res[k] ? '#46c06f' : '#ff6b6b') : k === i ? '#ffd166' : '#0c355d'}" stroke="#fff" stroke-width="1.5"/>`).join('')}
-  <text x="40" y="20" font-family="Chakra Petch" font-weight="700" font-size="14" fill="#f3f8ff">☾ ${esc(night.name.toUpperCase())}</text><text x="860" y="20" text-anchor="end" font-family="Chakra Petch" font-size="14" fill="#ffd166">☀ 06:00</text>
-  <text x="40" y="90" font-family="IBM Plex Mono" font-size="12" fill="${st.up < 99 ? '#ff6b6b' : '#46c06f'}">UPTIME ${st.up.toFixed(2)}%</text><text x="300" y="90" font-family="IBM Plex Mono" font-size="12" fill="${st.data ? '#ff6b6b' : '#46c06f'}">DATA LOST ${st.data} min</text></svg></div>`;
+  return `<div class="fig"><svg viewBox="0 0 900 96" role="img" aria-label="Night shift timeline from 22:00 to 06:00"><path d="M40 40H860" stroke="#67e8f9" stroke-width="2"/>
+  ${['22:00', '00:00', '02:00', '04:00', '06:00'].map((t, k) => `<path d="M${40 + k * 205} 34v12" stroke="#67e8f9"/><text x="${40 + k * 205}" y="66" text-anchor="middle" font-family="Share Tech Mono" font-size="11" fill="#a9bfdc">${t}</text>`).join('')}
+  ${ev.map((e, k) => `<circle cx="${x(e[0])}" cy="40" r="${k === i ? 10 : 6}" fill="${k < i ? (st.res[k] ? '#34d399' : '#f87171') : k === i ? '#facc15' : '#0e2142'}" stroke="#fff" stroke-width="1.5"/>`).join('')}
+  <text x="40" y="20" font-family="Orbitron" font-weight="700" font-size="14" fill="#e6f1ff">☾ ${esc(night.name.toUpperCase())}</text><text x="860" y="20" text-anchor="end" font-family="Orbitron" font-size="14" fill="#facc15">☀ 06:00</text>
+  <text x="40" y="90" font-family="Share Tech Mono" font-size="12" fill="${st.up < 99 ? '#f87171' : '#34d399'}">UPTIME ${st.up.toFixed(2)}%</text><text x="300" y="90" font-family="Share Tech Mono" font-size="12" fill="${st.data ? '#f87171' : '#34d399'}">DATA LOST ${st.data} min</text></svg></div>`;
 }
 NET.reg({id: 'outage', name: 'Outage Night', room: 'Cloud and NOC', sheet: 'NC-09', obj: '3.1 3.2 3.3 3.5',
   blurb: 'You are on call from 22:00 to 06:00. Traps, syslogs, power cuts and ransomware: every call moves the uptime meter.',
   how: 'Each alert asks for one decision. Wrong calls cost uptime or data. Make it to sunrise with the SLA intact.',
-  icon: `<svg viewBox="0 0 96 96"><path d="M62 14a30 30 0 1 0 22 46A24 24 0 0 1 62 14z" fill="none" stroke="#ffd166" stroke-width="4"/><path d="M20 76h56" stroke="#dbe9ff" stroke-width="3"/><path d="M28 76l8-14 8 8 10-18 8 24" fill="none" stroke="#ff6b6b" stroke-width="3"/></svg>`,
-  mini: (x, y, w, h) => `<g transform="translate(${x + 16},${y + 40})"><path d="M0 30H${w - 32}" stroke="#dbe9ff"/><path d="M0 30l20-16 14 10 18-22 16 26 20-8" fill="none" stroke="#ff6b6b" stroke-width="2.5"/><circle cx="${w - 46}" cy="8" r="8" fill="none" stroke="#ffd166" stroke-width="2"/></g>`,
+  icon: `<svg viewBox="0 0 96 96"><path d="M62 14a30 30 0 1 0 22 46A24 24 0 0 1 62 14z" fill="none" stroke="#facc15" stroke-width="4"/><path d="M20 76h56" stroke="#67e8f9" stroke-width="3"/><path d="M28 76l8-14 8 8 10-18 8 24" fill="none" stroke="#f87171" stroke-width="3"/></svg>`,
+  mini: (x, y, w, h) => `<g transform="translate(${x + 16},${y + 40})"><path d="M0 30H${w - 32}" stroke="#67e8f9"/><path d="M0 30l20-16 14 10 18-22 16 26 20-8" fill="none" stroke="#f87171" stroke-width="2.5"/><circle cx="${w - 46}" cy="8" r="8" fill="none" stroke="#facc15" stroke-width="2"/></g>`,
   levels: NIGHTS.map(n => [n.name, n.blurb]),
   play(lvl, ctx) {
     const night = NIGHTS[lvl], st = {up: 100, data: 0, res: []};
