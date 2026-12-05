@@ -355,7 +355,7 @@ function route() {
   if (NET.pages[h]) return NET.pages[h]();
   home();
 }
-const NET = {S, $, esc, shuffle, pick, one, rint, ip2n, n2ip, maskOf, blockOf, inNet, randNet, OBJNAME, get P() { return P; }, set P(v) { P = v; }, save, rec, mastery, revUpd, hashKey, beep, later, every, clearAll, reg, G, games, back, titleBlock, mcq, go, app, pages: {}, starStr, rankOf, run, choose, typed, order, match,
+const NET = {S, $, esc, shuffle, pick, one, rint, ip2n, n2ip, maskOf, blockOf, inNet, randNet, OBJNAME, get P() { return P; }, set P(v) { P = v; }, save, rec, mastery, revUpd, hashKey, beep, later, every, clearAll, reg, G, games, back, titleBlock, mcq, go, app, pages: {}, starStr, rankOf, run, choose, typed, order, match, FX, rgba, lerp, reduced, HEAD,
   boot() { bodyCls(); window.addEventListener('hashchange', route); route(); }};
 return NET;
 })();
